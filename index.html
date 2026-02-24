@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>업무 분장표</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Gmarket+Sans:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --surface: #ffffff;
+    --surface2: #f0f2f8;
+    --border: #dde1ef;
+    --text: #1e2235;
+    --text-muted: #7880a0;
+    --primary: #5c6bc0;
+    --primary-glow: rgba(92,107,192,0.15);
+    --초등: #00897b;
+    --중등: #3949ab;
+    --유치원: #d81b60;
+    --accent1: #00897b;
+    --accent2: #3949ab;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    padding: 28px 40px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+
+  h1 {
+    font-family: 'Gmarket Sans', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    background: linear-gradient(90deg, #80cbc4, #9fa8da);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .stats {
+    display: flex;
+    gap: 16px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+  .stat-item { display: flex; align-items: center; gap: 5px; }
+  .stat-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* CONTROLS */
+  .controls {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+    max-width: 380px;
+  }
+
+  .search-wrap svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+  }
+
+  #searchInput {
+    width: 100%;
+    padding: 9px 14px 9px 38px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.85rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  #searchInput:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-glow);
+    background: #fff;
+  }
+  #searchInput::placeholder { color: var(--text-muted); }
+
+  .filter-group { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .filter-btn {
+    padding: 8px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.18s;
+    white-space: nowrap;
+  }
+  .filter-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-glow); }
+  .filter-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    box-shadow: 0 2px 12px var(--primary-glow);
+  }
+  .filter-btn.active.초등 { background: var(--초등); border-color: var(--초등); box-shadow: 0 2px 12px rgba(0,137,123,0.25); }
+  .filter-btn.active.중등 { background: var(--중등); border-color: var(--중등); box-shadow: 0 2px 12px rgba(57,73,171,0.25); }
+  .filter-btn.active.유치원 { background: var(--유치원); border-color: var(--유치원); box-shadow: 0 2px 12px rgba(216,27,96,0.25); }
+
+  /* MAIN */
+  main { padding: 28px 40px; max-width: 1600px; margin: 0 auto; }
+
+  .section-title {
+    font-family: 'Gmarket Sans', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* PERSON CARDS */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s, opacity 0.25s;
+    animation: fadeIn 0.3s ease both;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(92,107,192,0.12);
+  }
+  .card.hidden { display: none; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-header {
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Gmarket Sans', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+  }
+  .avatar.초등 { background: rgba(0,137,123,0.12); color: var(--초등); border: 1.5px solid rgba(0,137,123,0.35); }
+  .avatar.중등 { background: rgba(57,73,171,0.12); color: var(--중등); border: 1.5px solid rgba(57,73,171,0.35); }
+  .avatar.유치원 { background: rgba(216,27,96,0.12); color: var(--유치원); border: 1.5px solid rgba(216,27,96,0.35); }
+
+  .card-meta { flex: 1; min-width: 0; }
+  .card-name {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card-role {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .badge {
+    font-size: 0.68rem;
+    padding: 3px 8px;
+    border-radius: 10px;
+    font-weight: 500;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .badge.초등 { background: rgba(0,137,123,0.1); color: var(--초등); border: 1px solid rgba(0,137,123,0.3); }
+  .badge.중등 { background: rgba(57,73,171,0.1); color: var(--중등); border: 1px solid rgba(57,73,171,0.3); }
+  .badge.유치원 { background: rgba(216,27,96,0.1); color: var(--유치원); border: 1px solid rgba(216,27,96,0.3); }
+
+  .card-body { padding: 14px 18px; }
+
+  .task-group { margin-bottom: 10px; }
+  .task-group:last-child { margin-bottom: 0; }
+
+  .task-group-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+    opacity: 0.7;
+  }
+
+  .task-items { display: flex; flex-wrap: wrap; gap: 5px; }
+
+  .task-tag {
+    font-size: 0.75rem;
+    padding: 3px 9px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    line-height: 1.5;
+    transition: background 0.15s;
+  }
+  .task-tag:hover { background: #e8ebf8; border-color: var(--primary); cursor: default; }
+  .task-tag.highlight {
+    background: rgba(92,107,192,0.12);
+    border-color: var(--primary);
+    color: var(--primary);
+    font-weight: 500;
+  }
+
+  /* NO RESULTS */
+  .no-results {
+    display: none;
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--text-muted);
+  }
+  .no-results svg { opacity: 0.3; margin-bottom: 12px; }
+  .no-results p { font-size: 0.9rem; }
+
+  /* COUNT BADGE */
+  .result-count {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+  .result-count span { color: var(--accent1); font-weight: 700; }
+
+  /* RESPONSIVE */
+  @media (max-width: 700px) {
+    header { padding: 18px 20px 14px; }
+    main { padding: 20px 16px; }
+    .cards-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 1.2rem; }
+    .stats { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <h1>🏫 2026청풍초중 업무분장</h1>
+    <div class="stats">
+      <div class="stat-item"><span class="stat-dot" style="background:var(--초등)"></span>초등</div>
+      <div class="stat-item"><span class="stat-dot" style="background:var(--중등)"></span>중등</div>
+      <div class="stat-item"><span class="stat-dot" style="background:var(--유치원)"></span>유치원</div>
+    </div>
+  </div>
+  <div class="controls">
+    <div class="search-wrap">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="searchInput" placeholder="이름, 업무, 세부업무 검색..." />
+    </div>
+    <div class="filter-group">
+      <button class="filter-btn active" data-filter="all">전체</button>
+      <button class="filter-btn 초등" data-filter="초등">초등</button>
+      <button class="filter-btn 중등" data-filter="중등">중등</button>
+      <button class="filter-btn 유치원" data-filter="유치원">유치원</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="result-count">총 <span id="countNum">0</span>명 표시 중</div>
+  <div class="cards-grid" id="cardsGrid"></div>
+  <div class="no-results" id="noResults">
+    <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <p>검색 결과가 없습니다.</p>
+  </div>
+</main>
+
+<script>
+const data = [
+  {
+    소속: "초등", 부서: "교무행정지원팀", 업무: "교무 (부장)", 성명: "장원덕", 비고: "(교과전담)",
+    tasks: [
+      ["주요업무", ["학교규칙 제개정/각종규정관리", "교원인사 자문위원회 운영", "교원인사 성과 관리(교원 포상)", "인사업무 지원", "학교교권보호위원회 운영", "학적 관리(학생 전출입, 결·보강)", "의무취학", "학생생활기록부(정정대장)"]],
+      ["추가업무", ["업무혁신", "입학식 및 졸업식 운영", "학생포상관리", "장학생 선정지원", "학교폭력 사안처리(학폭전담기구)", "소통의 날", "교원단체", "학생맞춤형통합지원 업무"]],
+      ["기타업무", ["인성교육 관련 업무", "기초학력 운영(다채움)", "학부모회 운영", "교육비 지원", "교육기부", "특수교육", "시간강사 지원 업무"]],
+    ]
+  },
+  {
+    소속: "초등", 부서: "교무행정지원팀", 업무: "연구 (부장)", 성명: "최태민", 비고: "(2학년)",
+    tasks: [
+      ["주요업무", ["교육과정 계획 수립 운영", "연구학교 운영", "학교 자체 평가"]],
+      ["추가업무", ["학업성적관리위원회 운영", "학업성적 평가 기준 관리"]],
+      ["기타업무", ["교과 연구 및 장학 활동 지원", "자율연수비 지원"]],
+    ]
+  },
+  {
+    소속: "초등", 부서: "교무행정지원팀", 업무: "체육보건 (부장)", 성명: "임상우", 비고: "(5학년)",
+    tasks: [
+      ["주요업무", ["체육교과 교육활동(PAPS)", "학생 건강 체력 교실", "학교 체육 활성화"]],
+      ["추가업무", ["학생 건강기록부", "보건교육 및 업무", "교직원 성교육, 성고충 상담업무"]],
+      ["기타업무", ["생존수영 교육 운영", "동아리 축구 대회", "학교체육대회(스포츠클럽)", "육상 대회 추진 및 기획"]],
+    ]
+  },
+  {
+    소속: "초등", 부서: "교무행정지원팀", 업무: "교무실무사", 성명: "이은정", 비고: "",
+    tasks: [
+      ["주요업무", ["공문서 처리(초)", "학교일지(초)", "교무실기록물관리", "교내 행사 운영 지원(사진촬영)", "행정정보 공동이용 조회(초)", "계약제교원·외부강사 계약 지원"]],
+      ["추가업무", ["소통메신저/소통알리미 관리", "조직 현황관리(학기초 자료 제작)", "외부 상장관리 및 상장 제작배부(초)", "예산 지급 품의(국악강사비, 배움터지킴이 등)"]],
+      ["기타업무", ["교원 일반 연수 안내(초)", "방송기기 운영 및 관리(부)", "도서대출증 발급(초)", "성금", "교육 통계/정보공시 지원(초)"]],
+    ]
+  },
+  {
+    소속: "초등", 부서: "교육활동팀", 업무: "독서·체험", 성명: "경윤정", 비고: "(4학년)",
+    tasks: [
+      ["주요업무", ["민주시민 관련 업무", "환경교육(교내 환경 관리 포함)"]],
+      ["추가업무", ["도서관 운영", "독서교육(작가와의 만남 추진, 시집 제작)"]],
+      ["기타업무", ["계기교육(봉사, 경제, 통일, 독도 등)", "현장체험학습 운영"]],
+    ]
+  },
+  {
+    소속: "초등", 부서: "교육활동팀", 업무: "자치·진로", 성명: "이선애", 비고: "(6학년)",
+    tasks: [
+      ["주요업무", ["(목)적정규모 작은학교 기금 운영(국악, 연극)", "학교예술강사 지원사업 운영"]],
+      ["추가업무", ["진로 교육활동 계획 운영", "수련활동, 수학여행 계획 운영"]],
+      ["기타업무", ["학생 자치 활동(다모임 및 알뜰시장)"]],
+    ]
+  },
+  {
+    소속: "초등", 부서: "교육활동팀", 업무: "과학·정보", 성명: "김창훈", 비고: "(3학년)",
+    tasks: [
+      ["주요업무", ["과학 교육 활동", "발명 및 영재교육 활동", "외국어 교육 활동"]],
+      ["추가업무", ["정보 교육 활동", "보안관리", "NEIS 운영 및 관리"]],
+      ["기타업무", ["정보공개 운영(정보공시)", "교육 정보화 지원", "교원연수"]],
+    ]
+  },
+  {
+    소속: "초등", 부서: "교육활동팀", 업무: "생활·예술", 성명: "이현주", 비고: "(1학년)",
+    tasks: [
+      ["주요업무", ["학생생활지도(학교폭력예방교육)", "학교안전교육 활동, 배움터지킴이", "학생 정서행동 특성검사"]],
+      ["추가업무", ["다문화 교육 운영", "교과서 관련 업무"]],
+      ["기타업무", ["학예, 문화예술 기획 및 전시", "(목)테마가 있는 자연 예술학교 운영"]],
+    ]
+  },
+  {
+    소속: "초등", 부서: "늘봄교실", 업무: "돌봄전담사", 성명: "이경실", 비고: "",
+    tasks: [
+      ["주요업무", ["돌봄교실 운영", "돌봄 업무 담당(계획, 운영, 품의, 정산)"]],
+    ]
+  },
+  {
+    소속: "초등", 부서: "늘봄교실", 업무: "늘봄실무사", 성명: "이정화", 비고: "",
+    tasks: [
+      ["주요업무", ["늘봄학교 운영", "늘봄 업무 담당(계획, 운영, 품의, 정산)"]],
+    ]
+  },
+  {
+    소속: "유치원", 부서: "유치원", 업무: "유치원 총괄", 성명: "안서진", 비고: "",
+    tasks: [
+      ["주요업무", ["유치원 업무 총괄"]],
+    ]
+  },
+  {
+    소속: "유치원", 부서: "유치원", 업무: "방과후", 성명: "강선정", 비고: "",
+    tasks: [
+      ["주요업무", ["유치원 방과후과정 운영"]],
+    ]
+  },
+  {
+    소속: "중등", 부서: "교무행정지원팀", 업무: "교무기획 (부장)", 성명: "안미옥", 비고: "",
+    tasks: [
+      ["주요업무", ["교육과정계획 수립 운영", "학교규칙 제·개정 및 제규정 관리", "입학식·졸업식 운영", "교원인사 자문위원회 구성 운영"]],
+      ["추가업무", ["학교자체평가", "업무혁신", "조직편성 및 현황관리", "소통의 날·교육과정 운영의 날 추진"]],
+      ["기타업무", ["교무실 산업안전보건 분임담당", "인사업무 지원", "학생 시상 관리", "신입생 관련 업무", "연구학교 업무 지원"]],
+    ]
+  },
+  {
+    소속: "중등", 부서: "교무행정지원팀", 업무: "생활안전 (부장)", 성명: "김민호", 비고: "",
+    tasks: [
+      ["주요업무", ["학생생활지도 선도 활동", "학교폭력예방 교육활동", "학교폭력 전담기구 운영", "학교폭력 승진가산점 위원회 운영"]],
+      ["추가업무", ["학생자치 자율활동", "현장체험(수학여행) 활동", "학교안전 교육활동"]],
+      ["기타업무", ["학생 생활 규정 관리", "아동학대·가정폭력 관련 업무 및 교육", "학업 중단 관리"]],
+    ]
+  },
+  {
+    소속: "중등", 부서: "교무행정지원팀", 업무: "방과후교육 (부장)", 성명: "김진희", 비고: "",
+    tasks: [
+      ["주요업무", ["방과후학교 계획 추진", "학습학력신장 교육활동(두드림 학교)"]],
+      ["추가업무", ["방학 아카데미"]],
+      ["기타업무", ["교과서 선정 및 관리"]],
+    ]
+  },
+  {
+    소속: "중등", 부서: "교무행정지원팀", 업무: "보건·인성·복지", 성명: "최민석", 비고: "",
+    tasks: [
+      ["주요업무", ["보건 업무", "교직원 성교육 관련 업무", "학생 건강기록부", "학부모회 운영"]],
+      ["추가업무", ["인성관련 업무 및 학생 교육(계기교육)", "독도·통일·민주시민·노동관련 교육", "장애 및 특수교육", "상담활동 운영", "Wee센터 관련 상담"]],
+      ["기타업무", ["교육급여 및 교육비 지원", "장학생 선정지원", "교육 기부 업무", "교육복지 및 외부 학생 지원 업무", "학생맞춤형통합지원"]],
+    ]
+  },
+  {
+    소속: "중등", 부서: "교무행정지원팀", 업무: "교무실무사", 성명: "김예정", 비고: "",
+    tasks: [
+      ["주요업무", ["공문서 처리(중)", "교원 일반 연수 안내(중)", "교내 행사 운영 지원", "학교일지(중)", "조직현황관리", "주간업무/월중행사 수합"]],
+      ["추가업무", ["행정정보 공동이용 조회(중)", "에듀파인 시스템 관리(중)", "방송기기 관리(정)", "전산·정보소모품 관리(중)", "정보화 기자재 설치 관리(중)", "학교 홈페이지 관리 및 자료 탑재"]],
+      ["기타업무", ["수상대장 관리 및 상장제작 배부(중)", "교육 통계/정보공시(중)", "교무실 물품 관리", "학생증 발급(중)", "성금(중)"]],
+    ]
+  },
+  {
+    소속: "중등", 부서: "교육활동팀", 업무: "연구·정보", 성명: "박민정", 비고: "",
+    tasks: [
+      ["주요업무", ["학업성적 평가 관련 업무", "수준별 기초심화 교육", "맞춤형 학업성취도자율평가", "기초학력 프로그램 운영"]],
+      ["추가업무", ["장학활동 운영(학습 공동체)", "교원 연수", "다채움 교육활동 관련 업무", "선행학습 방지 관련 업무"]],
+      ["기타업무", ["정보 보안 및 개인정보보호 업무", "정보화 사업 운영", "정보 관련 대회 및 학생 관리", "교원역량개발지원제도"]],
+    ]
+  },
+  {
+    소속: "중등", 부서: "교육활동팀", 업무: "일과·학적·출결", 성명: "김경진", 비고: "",
+    tasks: [
+      ["주요업무", ["일과 운영 관리", "학적 관리", "학교생활기록부"]],
+      ["추가업무", ["창의적체험활동(동아리)", "NEIS 권한 관리 총괄", "NEIS 교육과정 편제·과목 권한 부여"]],
+      ["기타업무", ["학생 봉사활동", "학생 출결 관리", "학교장허가 교외체험학습"]],
+    ]
+  },
+  {
+    소속: "중등", 부서: "교육활동팀", 업무: "진로·체험", 성명: "정기연", 비고: "",
+    tasks: [
+      ["주요업무", ["진로 교육활동 계획 및 운영", "행복교육지구 운영", "1학년 자유학기제 운영"]],
+      ["추가업무", ["3학년 진로연계학기제 운영"]],
+      ["기타업무", ["진로 및 문화체험학습 운영"]],
+    ]
+  },
+];
+
+let currentFilter = "all";
+let currentSearch = "";
+
+function getInitial(name) {
+  return name ? name[0] : "?";
+}
+
+function buildCard(person, searchTerm) {
+  const allTasks = person.tasks.flatMap(([, items]) => items);
+  const tagsHtml = allTasks.map(t => {
+    const hl = searchTerm && t.toLowerCase().includes(searchTerm.toLowerCase());
+    return `<span class="task-tag${hl ? " highlight" : ""}">${t}</span>`;
+  }).join("");
+
+  return `
+    <div class="card" data-소속="${person.소속}" data-search="${[person.성명, person.업무, person.부서, ...allTasks].join(" ").toLowerCase()}">
+      <div class="card-header">
+        <div class="avatar ${person.소속}">${getInitial(person.성명)}</div>
+        <div class="card-meta">
+          <div class="card-name">${person.성명}${person.비고 ? ' <span style="font-weight:400;font-size:0.8rem;color:var(--text-muted)">' + person.비고 + '</span>' : ''}</div>
+          <div class="card-role">${person.부서} · ${person.업무}</div>
+        </div>
+        <span class="badge ${person.소속}">${person.소속}</span>
+      </div>
+      <div class="card-body"><div class="task-items">${tagsHtml}</div></div>
+    </div>
+  `;
+}
+
+function render() {
+  const grid = document.getElementById("cardsGrid");
+  const noResults = document.getElementById("noResults");
+  const searchTerm = currentSearch.trim();
+
+  const filtered = data.filter(p => {
+    const filterOk = currentFilter === "all" || p.소속 === currentFilter;
+    if (!filterOk) return false;
+    if (!searchTerm) return true;
+    const haystack = [p.성명, p.업무, p.부서, ...p.tasks.flatMap(([,items])=>items)].join(" ").toLowerCase();
+    return haystack.includes(searchTerm.toLowerCase());
+  });
+
+  grid.innerHTML = filtered.map(p => buildCard(p, searchTerm)).join("");
+  document.getElementById("countNum").textContent = filtered.length;
+
+  if (filtered.length === 0) {
+    noResults.style.display = "block";
+    grid.style.display = "none";
+  } else {
+    noResults.style.display = "none";
+    grid.style.display = "grid";
+  }
+}
+
+// Filter buttons
+document.querySelectorAll(".filter-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentFilter = btn.dataset.filter;
+    render();
+  });
+});
+
+// Search
+document.getElementById("searchInput").addEventListener("input", e => {
+  currentSearch = e.target.value;
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
